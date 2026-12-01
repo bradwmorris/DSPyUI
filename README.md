@@ -1,4 +1,12 @@
-# DSPyUI
+# DSPy Workbench
+
+This fork adds a browser workbench for comparing DSPy programs before and after optimization. Open the [public walkthrough](https://bradwmorris--dspy-workbench-web.us-east.modal.run/), or read the [user guide and Modal setup](WORKBENCH.md).
+
+The deployed workbench uses FastAPI and runs protected model requests through the workspace's signed-in Codex runner. Install only `requirements-workbench.txt` for the workbench.
+
+## Upstream DSPyUI
+
+The original MIT-licensed DSPyUI project and its Gradio setup are documented below.
 
 A Gradio user interface for DSPy - making DSPy accessible to non-technical users through a visual web interface.
 
