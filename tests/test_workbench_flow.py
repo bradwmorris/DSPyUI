@@ -127,6 +127,7 @@ def test_real_gepa_compares_held_out_rows_and_reuses_export(clients, payload, of
     assert job["status"] == "succeeded", job
     result = job["result"]
     assert offline_model.reflections > 0
+    assert result["program_changed"] is True
     assert result["baseline_score"] == 0
     assert result["optimized_score"] > result["baseline_score"]
     assert result["baseline_instructions"] == payload["task"]["instructions"]
@@ -170,6 +171,26 @@ def test_real_gepa_compares_held_out_rows_and_reuses_export(clients, payload, of
         "outputs": {"queue": "accounts-receivable"},
         "steps": [{"outputs": {"category": "billing"}}, {"outputs": {"queue": "accounts-receivable"}}],
     }
+
+
+def test_unchanged_program_is_evaluated_once(payload, offline_model, monkeypatch):
+    evaluations = []
+    evaluate = engine._evaluate
+
+    def count_evaluations(*args):
+        evaluations.append(None)
+        return evaluate(*args)
+
+    monkeypatch.setattr(engine, "_evaluate", count_evaluations)
+    monkeypatch.setattr(engine, "_optimize", lambda task, student, *args: student)
+
+    result = engine.compile_run(payload)
+
+    assert result["program_changed"] is False
+    assert result["program"] == result["baseline_program"]
+    assert result["optimized_score"] == result["baseline_score"]
+    assert all(row["baseline"] == row["optimized"] for row in result["examples"])
+    assert len(evaluations) == 1
 
 
 def test_bad_column_and_unknown_model_are_rejected_before_compiling(clients, payload):

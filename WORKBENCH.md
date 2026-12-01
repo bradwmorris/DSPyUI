@@ -15,6 +15,8 @@ DSPy Workbench is a browser interface for turning a written task into a DSPy pro
 
 The training and validation examples inform optimization. The held-out examples score the original and optimized programs after optimization. Keep related examples together when collecting data, and collect fresh examples before using a comparison to make a consequential change. A program can still make mistakes on inputs that look different from its examples.
 
+If the optimizer keeps the original program, both columns show the same held-out evaluation. A second call to the unchanged program could answer differently through ordinary model variation.
+
 - **Exact match** compares predicted text with the expected text. Use it when the answer should be one of a fixed set.
 - **Token F1** measures word overlap. Use it when partial overlap matters and check the rows to see what it missed.
 - **Cosine similarity** compares word counts. Inspect the individual rows to see what a high score can hide, such as a changed number or negation.

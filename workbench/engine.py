@@ -363,13 +363,14 @@ def compile_run(request: CompileRequest | dict) -> dict:
             compiled = _optimize(task, student, teacher_lm, metric, trainset, valset, budget)
             if ledger.failure:
                 raise ledger.failure
-            after = _evaluate(compiled, testset, task, metric)
+            optimized_program = _make_portable(task, compiled)
+            program_changed = optimized_program != baseline_program
+            after = _evaluate(compiled, testset, task, metric) if program_changed else before
     except Exception:
         if ledger.failure:
             raise ledger.failure from None
         raise
 
-    optimized_program = _make_portable(task, compiled)
     split = {"train": len(train), "validation": len(validation), "test": len(test)}
     pairs = [
         {
@@ -382,6 +383,7 @@ def compile_run(request: CompileRequest | dict) -> dict:
     summary = {
         "baseline_score": fmean(pair["baseline_score"] for pair in pairs),
         "optimized_score": fmean(pair["optimized_score"] for pair in pairs),
+        "program_changed": program_changed,
         "baseline_instructions": baseline_program.task.instructions,
         "optimized_instructions": optimized_program.task.instructions,
         "examples": pairs,

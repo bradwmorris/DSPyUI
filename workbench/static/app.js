@@ -481,6 +481,9 @@ function renderResult(result) {
   );
   prompt.append(node("summary", "Compare instructions"), promptBody);
   results.append(scores);
+  if (result.program_changed === false) {
+    results.append(node("p", "The optimizer kept the original program. Both columns show the same evaluation.", "help splits"));
+  }
   if (split) {
     results.append(node("p", split.train + " training · " + split.validation + " validation · " + split.test + " reserved for scoring", "help splits"));
   }
