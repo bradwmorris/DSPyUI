@@ -487,6 +487,9 @@ function renderResult(result) {
   if (split) {
     results.append(node("p", split.train + " training · " + split.validation + " validation · " + split.test + " reserved for scoring", "help splits"));
   }
+  if (Number.isInteger(result.model_calls) && Number.isInteger(result.model_call_limit)) {
+    results.append(node("p", `${result.model_calls} model calls · limit ${result.model_call_limit}`, "help splits"));
+  }
   for (const [index, example] of (result.examples || []).entries()) {
     const item = node("details", undefined, "case");
     const input = Object.values(example.inputs || {}).join(" · ");
@@ -501,6 +504,11 @@ function renderResult(result) {
     results.append(item);
   }
   results.append(prompt);
+  if (result.program?.demos?.length) {
+    const examples = node("details", undefined, "incision prompt-review");
+    examples.append(node("summary", "Examples kept in the program"), node("pre", print(result.program.demos), "run-output"));
+    results.append(examples);
+  }
   show("results", true);
   setProgram(result.program, result.baseline_program);
 }
